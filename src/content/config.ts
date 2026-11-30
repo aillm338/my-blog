@@ -9,4 +9,11 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+const daily = defineCollection({
+  schema: z.object({
+    date: z.date(),
+    title: z.string().optional(),
+  }),
+});
+
+export const collections = { blog, daily };

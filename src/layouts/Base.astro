@@ -1,6 +1,13 @@
 ---
-import "../styles/global.css";
 import ProfileModal from "../components/ProfileModal.astro";
+import stylesheet from "../styles/global.css?url";
+import { wallpapers as wallpaperSettings } from "../content/wallpapers";
+const { title = "My Blog" } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const daily = `${base}daily/`;
+const isDaily = Astro.url.pathname.replace(/\/$/, "") === daily.replace(/\/$/, "");
+const isHome = Astro.url.pathname.replace(/\/$/, "") === base.replace(/\/$/, "");
+const wallpapers = wallpaperSettings.map(({ filename }) => `${base}${filename}`);
 ---
 
 <!doctype html>
@@ -8,20 +15,43 @@ import ProfileModal from "../components/ProfileModal.astro";
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Blog</title>
+    <title>{title === "My Blog" ? title : `${title} · My Blog`}</title>
+    <link rel="stylesheet" href={stylesheet} />
+    <script define:vars={{ wallpapers, isHome }}>
+      if (wallpapers.length > 1) {
+        const key = "my-blog:wallpaper-index";
+        let index = 0;
+        try {
+          const previous = Number.parseInt(localStorage.getItem(key) ?? "-1", 10);
+          index = Number.isInteger(previous) && previous >= 0 ? previous % wallpapers.length : 0;
+          if (isHome) {
+            index = previous >= 0 ? (index + 1) % wallpapers.length : 0;
+            localStorage.setItem(key, String(index));
+          }
+        } catch {
+          // Storage can be unavailable. Use the first wallpaper.
+        }
+        document.documentElement.style.setProperty("--active-wallpaper", `url("${wallpapers[index]}")`);
+        document.documentElement.dataset.wallpaperIndex = String(index);
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-bg text-zinc-200 antialiased min-h-screen">
+  <body class:list={["text-zinc-200 antialiased min-h-screen", { "home-page": isHome }]} style={`--site-wallpaper: url("${wallpapers[0]}")`}>
+    {isHome && <div class="home-wallpaper" aria-hidden="true"></div>}
     <!-- Header -->
-    <header class="relative z-20 border-b border-border">
-      <div class="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
-        <a href={import.meta.env.BASE_URL} class="text-lg font-semibold tracking-tight hover:opacity-80 transition-opacity">
+    <header class="site-header relative z-20">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap gap-3 items-center justify-between">
+        <a href={base} class="site-brand text-lg font-semibold tracking-tight hover:opacity-80 transition-opacity">
           <span class="gradient-text">My Blog</span>
         </a>
-        <nav class="flex items-center gap-6 text-sm text-zinc-500">
-          <a href={import.meta.env.BASE_URL} class="hover:text-zinc-200 transition-colors">文章</a>
+        <details class="site-menu" open={!isHome}>
+          <summary aria-label="导航菜单"><span aria-hidden="true"></span></summary>
+          <nav aria-label="主导航" class="site-nav flex items-center gap-1 sm:gap-3 text-sm">
+          <a href={isHome ? "#articles" : base}>文章</a>
+          <a href={daily} aria-current={isDaily ? "page" : undefined}>生活日常</a>
           <button
             id="profile-open"
             class="glass rounded-full px-4 py-1.5 text-sm text-zinc-300 hover:text-zinc-100 hover:border-zinc-600 transition-all flex items-center gap-1.5"
@@ -32,13 +62,17 @@ import ProfileModal from "../components/ProfileModal.astro";
             </svg>
             个人中心
           </button>
-        </nav>
+          </nav>
+        </details>
       </div>
     </header>
 
     <!-- Main -->
-    <main class="relative z-10 max-w-3xl mx-auto px-6 py-16">
-      <slot />
+    <main>
+      <slot name="hero" />
+      <div id={isHome ? "articles" : undefined} tabindex={isHome ? -1 : undefined} class:list={["site-main relative z-10", { "site-main-wide": isDaily }]}>
+        <slot />
+      </div>
     </main>
 
     <!-- Footer -->

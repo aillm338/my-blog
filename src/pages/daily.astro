@@ -1,0 +1,58 @@
+---
+import Base from "../layouts/Base.astro";
+import { getCollection } from "astro:content";
+
+const base = import.meta.env.BASE_URL;
+const avatar = `${base}avatar.jpg`;
+const [posts, entries] = await Promise.all([getCollection("blog"), getCollection("daily")]);
+const categories = [...new Set(posts.map((post) => post.data.category))];
+const formatter = new Intl.DateTimeFormat("zh-CN", { dateStyle: "long", timeZone: "Asia/Shanghai" });
+const timeline = await Promise.all(
+  entries.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).map(async (entry) => ({
+    entry,
+    Content: (await entry.render()).Content,
+  })),
+);
+---
+
+<Base title="生活日常">
+  <div class="daily-layout">
+    <aside class="daily-sidebar" aria-label="博主与分类">
+      <section class="glass daily-profile">
+        <img src={avatar} width="68" height="68" alt="" />
+        <h2>Cheng Zhang</h2>
+        <p>记录学习思考与生活随想。</p>
+        <a href="https://github.com/aillm338">GitHub ↗</a>
+      </section>
+      <section class="glass daily-categories">
+        <h2>文章分类</h2>
+        <ul>
+          {categories.map((category) => (
+            <li><a href={`${base}category/${encodeURIComponent(category)}/`}>{category} <span aria-hidden="true">↗</span></a></li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+
+    <section class="daily-feed" aria-labelledby="daily-heading">
+      <header class="daily-heading">
+        <h1 id="daily-heading">生活日常</h1>
+        <p>{timeline.length} 条动态</p>
+      </header>
+      {timeline.length === 0 && <p class="glass daily-entry">这里还没有动态。</p>}
+      {timeline.map(({ entry, Content }) => (
+        <article class="glass daily-entry">
+          <header>
+            <img src={avatar} alt="" width="42" height="42" />
+            <div>
+              <p>Cheng Zhang</p>
+              <time datetime={entry.data.date.toISOString()}>{formatter.format(entry.data.date)}</time>
+            </div>
+          </header>
+          {entry.data.title && <h2>{entry.data.title}</h2>}
+          <div class="prose-custom daily-body"><Content /></div>
+        </article>
+      ))}
+    </section>
+  </div>
+</Base>

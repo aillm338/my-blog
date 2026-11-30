@@ -1,98 +1,73 @@
 ---
 import Base from "../layouts/Base.astro";
+import HomeHero from "../components/HomeHero.astro";
 import { getCollection } from "astro:content";
 
-const posts = await getCollection("blog");
-const categories = [...new Set(posts.map((p) => p.data.category))];
-
-const categoryInfo: Record<string, { desc: string }> = {
-  "记录我的学习生活": { desc: "技术笔记、编程心得与工具分享" },
-  "生活随笔": { desc: "我将在这里记录生活中有趣的事情和我的感想" },
+const base = import.meta.env.BASE_URL;
+const [posts, daily] = await Promise.all([getCollection("blog"), getCollection("daily")]);
+const categories = [...new Set(posts.map((post) => post.data.category))];
+const preferred = ["生活随笔", "记录我的学习生活"];
+const labels: Record<string, string> = {
+  "生活随笔": "随笔",
+  "记录我的学习生活": "技术分享",
 };
-
-const totalPosts = posts.length;
+const topics = [
+  ...preferred.filter((category) => categories.includes(category)),
+  ...categories.filter((category) => !preferred.includes(category)),
+].map((category) => ({
+  label: labels[category] ?? category,
+  href: `${base}category/${encodeURIComponent(category)}/`,
+  count: `${posts.filter((post) => post.data.category === category).length} 篇`,
+}));
+topics.splice(topics[0]?.label === "随笔" ? 1 : 0, 0, {
+  label: "生活日常",
+  href: `${base}daily/`,
+  count: `${daily.length} 条`,
+});
+const recent = posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 5);
 ---
 
 <Base>
-  <!-- Hero -->
-  <section class="mb-14 animate-fade-in">
-    <h1 class="text-4xl font-bold tracking-tight mb-4">
-      <span class="gradient-text">关于网站</span>
-    </h1>
-    <p class="text-zinc-500 text-lg leading-relaxed max-w-lg">
-      记录学习思考与生活随想。
-    </p>
+  <HomeHero slot="hero" />
+
+  <section class="home-panel home-profile" aria-labelledby="home-profile-name">
+    <img src={`${base}avatar.jpg`} alt="" width="96" height="96" />
+    <h2 id="home-profile-name">Cheng Zhang</h2>
+    <nav class="home-profile-links" aria-label="个人中心">
+      <a href="#recent"><strong>{posts.length}</strong>文章</a>
+      <a href="#topics"><strong>{categories.length}</strong>分类</a>
+      <a href={`${base}daily/`}><strong>{daily.length}</strong>日常</a>
+    </nav>
+    <a class="home-profile-github" href="https://github.com/aillm338">GitHub ↗</a>
   </section>
 
-  <!-- Category Cards -->
-  <section class="mb-14 animate-fade-in" style="animation-delay: 0.1s">
-    <h2 class="text-sm font-medium text-zinc-600 uppercase tracking-wider mb-4">分类浏览</h2>
-    <div class="space-y-4">
-      {
-        categories.map((cat) => {
-          const count = posts.filter((p) => p.data.category === cat).length;
-          const info = categoryInfo[cat] || { desc: "" };
-          return (
-            <a
-              href={`${import.meta.env.BASE_URL}category/${cat}/`}
-              class="glass card-hover rounded-2xl p-6 block group"
-            >
-              <div class="flex items-start justify-between gap-4">
-                <div class="min-w-0">
-                  <h3 class="text-xl font-semibold text-zinc-100 group-hover:text-purple-300 transition-colors mb-2">
-                    {cat}
-                  </h3>
-                  <p class="text-sm text-zinc-500 leading-relaxed">
-                    {info.desc}
-                  </p>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="text-2xl font-bold gradient-text">{count}</p>
-                  <p class="text-xs text-zinc-600 mt-1">篇文章</p>
-                </div>
-              </div>
-              <div class="mt-4 flex items-center gap-2">
-                <span class="text-xs text-zinc-600 group-hover:text-purple-400 transition-colors">
-                  浏览全部 &rarr;
-                </span>
-              </div>
-            </a>
-          );
-        })
-      }
-    </div>
+  <section id="topics" class="home-panel" aria-labelledby="topics-heading">
+    <h2 id="topics-heading" class="text-xl font-semibold">分类浏览</h2>
+    <ul class="home-topic-list">
+      {topics.map(({ label, href, count }) => (
+        <li>
+          <a href={href}>
+            <span>{label}</span>
+            <span class="home-topic-meta">{count} <span aria-hidden="true">›</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
-  <!-- Recent Articles -->
-  <section class="animate-fade-in" style="animation-delay: 0.2s">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="text-sm font-medium text-zinc-600 uppercase tracking-wider">最近更新</h2>
-      <span class="text-xs text-zinc-600 font-mono">共 {totalPosts} 篇</span>
-    </div>
-    <div class="space-y-3">
-      {
-        posts
-          .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-          .slice(0, 5)
-          .map((post) => (
-            <a
-              href={`${import.meta.env.BASE_URL}blog/${post.id.replace(/\.md$/, "")}/`}
-              class="glass card-hover rounded-xl px-5 py-3 flex items-center justify-between gap-3 group"
-            >
-              <div class="min-w-0 flex items-center gap-3">
-                <span class="text-xs text-zinc-600 font-mono shrink-0">
-                  {post.data.date.toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" })}
-                </span>
-                <span class="text-sm text-zinc-300 truncate group-hover:text-purple-300 transition-colors">
-                  {post.data.title}
-                </span>
-              </div>
-              <span class="text-xs text-zinc-600 font-mono bg-zinc-800/50 px-2 py-0.5 rounded shrink-0">
-                {post.data.category}
-              </span>
-            </a>
-          ))
-      }
-    </div>
+  <section id="recent" class="home-panel" aria-labelledby="recent-heading">
+    <h2 id="recent-heading" class="text-xl font-semibold">最近更新</h2>
+    <ul class="home-topic-list">
+      {recent.map((post) => (
+        <li>
+          <a href={`${base}blog/${post.id.replace(/\.md$/, "")}/`}>
+            <span>{post.data.title}</span>
+            <time class="home-topic-meta" datetime={post.data.date.toISOString()}>
+              {post.data.date.toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit", timeZone: "Asia/Shanghai" })}
+            </time>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 </Base>
