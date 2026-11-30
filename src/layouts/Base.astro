@@ -17,15 +17,18 @@ const wallpapers = wallpaperSettings.map(({ filename }) => `${base}${filename}`)
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title === "My Blog" ? title : `${title} · My Blog`}</title>
     <link rel="stylesheet" href={stylesheet} />
-    <script define:vars={{ wallpapers, isHome }}>
+    <script define:vars={{ wallpapers }}>
       if (wallpapers.length > 1) {
         const key = "my-blog:wallpaper-index";
         let index = 0;
         try {
-          const previous = Number.parseInt(localStorage.getItem(key) ?? "-1", 10);
-          index = Number.isInteger(previous) && previous >= 0 ? previous % wallpapers.length : 0;
-          if (isHome) {
-            index = previous >= 0 ? (index + 1) % wallpapers.length : 0;
+          const current = Number.parseInt(sessionStorage.getItem(key) ?? "", 10);
+          if (Number.isInteger(current) && current >= 0 && current < wallpapers.length) {
+            index = current;
+          } else {
+            const previous = Number.parseInt(localStorage.getItem(key) ?? "-1", 10);
+            index = previous >= 0 ? (previous + 1) % wallpapers.length : 0;
+            sessionStorage.setItem(key, String(index));
             localStorage.setItem(key, String(index));
           }
         } catch {
