@@ -676,3 +676,45 @@ html[data-wallpaper-index="1"] .home-wallpaper {
 .home-panel a:focus-visible {
   outline-color: #295f97;
 }
+
+body:not(.home-page) {
+  color: #172d49;
+}
+
+body:not(.home-page) :is(.site-header, .site-main:not(.site-main-wide), footer) {
+  background: #f7faffb8;
+  border-color: #ffffff70;
+}
+
+body:not(.home-page) :is(.site-header, .site-main) .glass,
+body:not(.home-page) .daily-heading {
+  background: #ffffffa8;
+  border-color: #ffffff80;
+  backdrop-filter: none;
+}
+
+body:not(.home-page) .site-main .card-hover:hover,
+body:not(.home-page) .site-nav a:hover,
+body:not(.home-page) .site-nav a[aria-current="page"] {
+  background: #ffffffd9;
+}
+
+body:not(.home-page) :is(.site-header, .site-main, footer) :is(.text-zinc-100, .text-zinc-200, .text-zinc-300, .text-zinc-400, .text-zinc-500, .text-zinc-600),
+body:not(.home-page) :is(.site-nav a, .daily-heading h1, .daily-profile p, .daily-profile a, .daily-heading p, .daily-entry time, .daily-categories a),
+body:not(.home-page) .site-main .prose-custom :is(h1, h2, h3, p, li, strong, blockquote) {
+  color: #243e5c;
+}
+
+body:not(.home-page) :is(.site-header, .site-main) .gradient-text {
+  background: none;
+  color: #19385a;
+  -webkit-text-fill-color: currentColor;
+}
+
+body:not(.home-page) .prose-custom {
+  color: #243e5c;
+}
+
+body:not(.home-page) .prose-custom a {
+  color: #174b7d;
+}
