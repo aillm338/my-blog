@@ -38,7 +38,10 @@ const recent = posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime(
       <a href="#topics"><strong>{categories.length}</strong>分类</a>
       <a href={`${base}daily/`}><strong>{daily.length}</strong>日常</a>
     </nav>
-    <a class="home-profile-github" href="https://github.com/aillm338">GitHub ↗</a>
+    <div class="home-profile-github flex flex-wrap justify-center gap-x-5 gap-y-2">
+      <a href="https://github.com/aillm338">GitHub ↗</a>
+      <a href="mailto:2727545510@qq.com">2727545510@qq.com</a>
+    </div>
   </section>
 
   <section id="topics" class="home-panel" aria-labelledby="topics-heading">
