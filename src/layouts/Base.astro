@@ -23,7 +23,8 @@ const wallpapers = wallpaperSettings.map(({ filename }) => `${base}${filename}`)
         let index = 0;
         try {
           const current = Number.parseInt(sessionStorage.getItem(key) ?? "", 10);
-          if (Number.isInteger(current) && current >= 0 && current < wallpapers.length) {
+          const isReload = performance.getEntriesByType("navigation")[0]?.type === "reload";
+          if (!isReload && Number.isInteger(current) && current >= 0 && current < wallpapers.length) {
             index = current;
           } else {
             const previous = Number.parseInt(localStorage.getItem(key) ?? "-1", 10);
