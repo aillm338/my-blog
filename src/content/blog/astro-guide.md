@@ -1,6 +1,6 @@
 ---
 title: 关于我：生活随笔
-date: 2026-05-20
+date: 2026-05-10
 description: 《观后感》
 category: 生活随笔
 ---
