@@ -1,0 +1,44 @@
+---
+const { path, compact = false } = Astro.props;
+const commentServer = import.meta.env.PUBLIC_WALINE_SERVER_URL?.trim();
+const headingId = `discussion-${encodeURIComponent(path)}`;
+---
+
+{commentServer && (
+  <section class:list={["border-t border-slate-400/50 pt-6", compact ? "mt-6" : "mt-12"]} aria-labelledby={headingId}>
+    <h3 id={headingId} class:list={["mb-4 font-semibold", compact ? "text-base" : "text-xl"]}>评论与点赞</h3>
+    <link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+    <div data-waline-server={commentServer} data-waline-path={path}></div>
+    <noscript>请启用 JavaScript 查看评论和点赞。</noscript>
+  </section>
+)}
+
+<script>
+  const containers = document.querySelectorAll<HTMLElement>("[data-waline-server]");
+  if (containers.length) {
+    const clientUrl = "https://unpkg.com/@waline/client@v3/dist/waline.js";
+    import(/* @vite-ignore */ clientUrl).then(({ init }) => {
+      for (const container of containers) {
+        try {
+          init({
+            el: container,
+            serverURL: container.dataset.walineServer,
+            path: container.dataset.walinePath,
+            lang: "zh-CN",
+            login: "disable",
+            meta: ["nick"],
+            requiredMeta: ["nick"],
+            reaction: ["https://unpkg.com/@waline/emojis@1.1.0/weibo/weibo_heart_eyes.png"],
+            locale: { reactionTitle: "喜欢这篇内容吗？", reaction0: "喜欢" },
+          });
+        } catch {
+          container.textContent = "评论区暂时无法加载，请稍后刷新。";
+        }
+      }
+    }).catch(() => {
+      for (const container of containers) {
+        container.textContent = "评论区暂时无法加载，请稍后刷新。";
+      }
+    });
+  }
+</script>
