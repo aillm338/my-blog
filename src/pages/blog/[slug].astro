@@ -12,6 +12,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await post.render();
+const commentServer = import.meta.env.PUBLIC_WALINE_SERVER_URL?.trim();
 ---
 
 <Base title={post.data.title}>
@@ -44,4 +45,32 @@ const { Content } = await post.render();
       <Content />
     </div>
   </article>
+
+  {commentServer && (
+    <section class="mt-12 border-t border-slate-400/50 pt-6" aria-labelledby="discussion-heading">
+      <h2 id="discussion-heading" class="mb-4 text-xl font-semibold">评论与点赞</h2>
+      <link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+      <div id="article-discussion" data-server-url={commentServer}></div>
+      <script is:inline type="module">
+        const container = document.getElementById("article-discussion");
+        try {
+          const { init } = await import("https://unpkg.com/@waline/client@v3/dist/waline.js");
+          init({
+            el: container,
+            serverURL: container.dataset.serverUrl,
+            path: location.pathname.replace(/\/$/, ""),
+            lang: "zh-CN",
+            login: "disable",
+            meta: ["nick"],
+            requiredMeta: ["nick"],
+            reaction: ["https://unpkg.com/@waline/emojis@1.1.0/weibo/weibo_heart_eyes.png"],
+            locale: { reactionTitle: "喜欢这篇文章吗？", reaction0: "喜欢" },
+          });
+        } catch {
+          container.textContent = "评论区暂时无法加载，请稍后刷新。";
+        }
+      </script>
+      <noscript>请启用 JavaScript 查看评论和点赞。</noscript>
+    </section>
+  )}
 </Base>
